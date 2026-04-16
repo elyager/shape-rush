@@ -53,18 +53,13 @@ export function createPointerInteractions(
   const element = renderer.domElement;
   let hoveredTarget: InteractiveTargetDefinition | null = null;
 
-  const clearHoveredTarget = (): void => {
-    hoveredTarget?.onPointerLeave?.();
-    hoveredTarget = null;
-    element.style.cursor = "default";
-  };
-
-  const updateHoveredTarget = (event: PointerEvent): void => {
+  const getTargetFromEvent = (
+    event: PointerEvent,
+  ): InteractiveTargetDefinition | null => {
     const targets = getTargets();
 
     if (targets.length === 0) {
-      clearHoveredTarget();
-      return;
+      return null;
     }
 
     toNormalizedDeviceCoordinates(event, element, pointer);
@@ -75,9 +70,19 @@ export function createPointerInteractions(
       true,
     );
 
-    const nextTarget = intersections[0]
+    return intersections[0]
       ? resolveInteractiveTarget(intersections[0].object, targets)
       : null;
+  };
+
+  const clearHoveredTarget = (): void => {
+    hoveredTarget?.onPointerLeave?.();
+    hoveredTarget = null;
+    element.style.cursor = "default";
+  };
+
+  const updateHoveredTarget = (event: PointerEvent): void => {
+    const nextTarget = getTargetFromEvent(event);
 
     if (nextTarget === hoveredTarget) {
       return;
@@ -103,20 +108,25 @@ export function createPointerInteractions(
     clearHoveredTarget();
   };
 
-  const handleClick = (): void => {
-    hoveredTarget?.onClick?.();
+  const handlePointerUp = (event: PointerEvent): void => {
+    const target = getTargetFromEvent(event);
+    target?.onClick?.();
+
+    if (event.pointerType === "touch") {
+      clearHoveredTarget();
+    }
   };
 
   element.addEventListener("pointermove", handlePointerMove);
   element.addEventListener("pointerleave", handlePointerLeave);
-  element.addEventListener("click", handleClick);
+  element.addEventListener("pointerup", handlePointerUp);
 
   return {
     destroy() {
       clearHoveredTarget();
       element.removeEventListener("pointermove", handlePointerMove);
       element.removeEventListener("pointerleave", handlePointerLeave);
-      element.removeEventListener("click", handleClick);
+      element.removeEventListener("pointerup", handlePointerUp);
     },
   };
 }

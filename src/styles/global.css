@@ -188,45 +188,7 @@ select {
 
 @media (max-width: 640px) {
   .app__overlay,
-  .debug-panel {
-    padding: 1rem;
-    border-radius: 0.875rem;
-    box-shadow: 0 16px 48px rgba(2, 6, 23, 0.38);
-  }
-
-  .app__overlay {
-    left: max(0.75rem, env(safe-area-inset-left));
-    right: max(0.75rem, env(safe-area-inset-right));
-    bottom: max(0.75rem, env(safe-area-inset-bottom));
-    max-width: none;
-  }
-
-  .app__title {
-    font-size: clamp(1.5rem, 8vw, 2.25rem);
-  }
-
-  .app__copy {
-    font-size: 0.95rem;
-  }
-
   .app__panel-slot {
-    left: max(0.75rem, env(safe-area-inset-left));
-    right: max(0.75rem, env(safe-area-inset-right));
-    top: max(0.75rem, env(safe-area-inset-top));
-  }
-
-  .debug-panel {
-    width: 100%;
-    max-height: min(38vh, 18rem);
-  }
-
-  .debug-panel__header {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 0.35rem;
-  }
-
-  .debug-toggle {
-    min-height: 3rem;
+    display: none;
   }
 }
