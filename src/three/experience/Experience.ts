@@ -42,7 +42,11 @@ export class Experience {
   private readonly disposeLights: () => void;
   private readonly disposeShapeGallery: () => void;
 
-  constructor(container: HTMLElement, store: AppStore) {
+  constructor(
+    container: HTMLElement,
+    store: AppStore,
+    onShapeSelected: (shapeId: string) => void,
+  ) {
     this.container = container;
     this.scene = createScene();
     this.camera = createCamera(container);
@@ -97,7 +101,7 @@ export class Experience {
     const lights = createLights();
     this.disposeLights = lights.dispose;
 
-    const shapeGallery = createShapeGallery();
+    const shapeGallery = createShapeGallery(onShapeSelected);
     this.disposeShapeGallery = shapeGallery.dispose;
     this.updatables.push(shapeGallery.object);
     this.interactiveTargets.push(...shapeGallery.interactiveTargets);
@@ -117,10 +121,28 @@ export class Experience {
     );
     this.disposePointerInteractions = pointerInteractions.destroy;
 
+    let previousFeedbackNonce = 0;
+    let previousSeed = 0;
     this.unsubscribeFromStore = store.subscribe((state) => {
       this.grid.visible = state.sceneSettings.showGrid;
       this.axes.visible = state.sceneSettings.showAxes;
       this.controls.autoRotate = state.sceneSettings.autoRotate;
+      const shouldHint =
+        state.game.phase === "playing" &&
+        state.game.mode !== "zen" &&
+        state.game.targetTimeRemaining <= 2;
+      shapeGallery.setHintTarget(shouldHint ? state.game.targetId : null);
+
+      if (state.game.seed !== previousSeed && state.game.seed !== 0) {
+        shapeGallery.arrange(state.game.seed);
+        previousSeed = state.game.seed;
+      }
+
+      const selection = state.game.selectionFeedback;
+      if (selection && selection.nonce !== previousFeedbackNonce) {
+        shapeGallery.showFeedback(selection.id, selection.result);
+        previousFeedbackNonce = selection.nonce;
+      }
     });
 
     store.setState((state) => ({

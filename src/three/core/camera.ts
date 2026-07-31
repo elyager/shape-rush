@@ -10,10 +10,10 @@ export function updateCameraForViewport(
 ): void {
   if (isSmallViewport(container)) {
     camera.fov = 62;
-    camera.position.set(0, 6.5, 11.5);
+    camera.position.set(0, 9, 15.5);
   } else {
-    camera.fov = 50;
-    camera.position.set(2.5, 1.5, 3.5);
+    camera.fov = 55;
+    camera.position.set(0, 8, 14);
   }
 
   camera.lookAt(0, 0.5, 0);

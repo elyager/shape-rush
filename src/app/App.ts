@@ -1,17 +1,12 @@
 const APP_SHELL = `
   <div class="app__viewport">
-    <div id="scene-root" class="scene-root" aria-label="3D scene mount point"></div>
+    <div id="scene-root" class="scene-root" aria-label="Interactive 3D Shape Rush arena"></div>
+    <div id="game-panel-root" class="game-panel-root"></div>
 
-    <section class="app__overlay" aria-label="Project status">
-      <p class="app__eyebrow">Three.js + TypeScript</p>
-      <h1 class="app__title">Phase 8 mobile responsiveness is live</h1>
-      <p class="app__copy">
-        The scene and UI are now tuned for phones, tablets, and desktops.
-        Use touch or mouse to explore the 30 interactive figures, and use the compact debug controls on smaller screens.
-      </p>
-    </section>
-
-    <div id="debug-panel-root" class="app__panel-slot"></div>
+    <details class="settings-drawer">
+      <summary>Scene settings</summary>
+      <div id="debug-panel-root"></div>
+    </details>
   </div>
 `;
 

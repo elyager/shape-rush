@@ -19,7 +19,8 @@ export function createRenderLoop(onFrame: FrameHandler): RenderLoop {
       previousTime = time;
     }
 
-    const deltaSeconds = (time - previousTime) / 1000;
+    // Clamp after suspended/background tabs so animations never jump wildly.
+    const deltaSeconds = Math.min((time - previousTime) / 1000, 0.1);
     const elapsedSeconds = (time - startTime) / 1000;
 
     previousTime = time;

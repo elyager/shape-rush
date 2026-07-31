@@ -1,3 +1,5 @@
+import type { GameState } from "../game/types";
+
 export type SceneSettings = {
   showGrid: boolean;
   showAxes: boolean;
@@ -7,6 +9,27 @@ export type SceneSettings = {
 export type AppState = {
   isReady: boolean;
   sceneSettings: SceneSettings;
+  game: GameState;
+};
+
+export const initialGameState: GameState = {
+  phase: "menu",
+  mode: "classic",
+  score: 0,
+  highScore: 0,
+  lives: 3,
+  combo: 0,
+  round: 0,
+  countdown: 3,
+  timeRemaining: 60,
+  targetTimeRemaining: 8,
+  targetTimeLimit: 8,
+  targetId: null,
+  targetLabel: "",
+  feedback: "",
+  selectionFeedback: null,
+  soundEnabled: true,
+  seed: 0,
 };
 
 export const initialAppState: AppState = {
@@ -16,6 +39,7 @@ export const initialAppState: AppState = {
     showAxes: true,
     autoRotate: false,
   },
+  game: initialGameState,
 };
 
 export type AppStateListener = (state: AppState) => void;

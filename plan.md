@@ -250,13 +250,31 @@ These decisions should be confirmed before deeper implementation:
 
 ---
 
-## Suggested Next Step
+## Shape Rush Game Roadmap
 
-Now that the stack direction is confirmed, scaffold the project with:
+### Playable Mode — Shape Rush
 
-- Vite
-- TypeScript
-- Three.js
-- lint/format tooling
-- initial folder structure
-- basic scene bootstrap
+- [x] Define and implement the first playable mode
+- [x] Expand and refine the game state architecture
+- [x] Separate shape data from rendering
+- [x] Add a fully deterministic game controller and seeded rounds
+- [x] Improve selection mechanics and keyboard accessibility
+- [x] Add richer 3D gameplay feedback
+- [x] Expand the game UI with pause and results details
+- [x] Continue mobile playtesting and refinement
+- [x] Add game modes and progressive difficulty
+- [x] Add sound, saved preferences, and high scores
+- [x] Improve lifecycle and performance
+- [x] Expand automated coverage
+- [x] Complete project documentation and validation
+
+#### Rules
+
+Shape Rush is a 60-second score-attack game. The HUD names one of the 30 figures and the player must find it in the 3D arena before its target timer expires. A correct selection awards 100 points multiplied by the current combo, plus a time bonus. A wrong selection or expired target costs one of three lives and resets the combo. The run ends when time or lives reach zero.
+
+#### Controls
+
+- Drag to orbit the arena.
+- Scroll or pinch to zoom.
+- Click or tap a figure to select it.
+- Camera drags do not count as selections.

@@ -32,7 +32,11 @@ export function createRenderer(container: HTMLElement): WebGLRenderer {
     false,
   );
   renderer.domElement.className = "scene-root__canvas";
-  renderer.domElement.setAttribute("aria-hidden", "true");
+  renderer.domElement.tabIndex = 0;
+  renderer.domElement.setAttribute(
+    "aria-label",
+    "Interactive 3D shape arena. Use arrow keys to browse shapes and Enter to select.",
+  );
   renderer.domElement.style.touchAction = "none";
 
   return renderer;

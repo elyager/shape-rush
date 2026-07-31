@@ -52,6 +52,8 @@ export function createPointerInteractions(
   const pointer = new Vector2();
   const element = renderer.domElement;
   let hoveredTarget: InteractiveTargetDefinition | null = null;
+  let pointerDownPosition: { x: number; y: number } | null = null;
+  let focusedIndex = -1;
 
   const getTargetFromEvent = (
     event: PointerEvent,
@@ -104,13 +106,57 @@ export function createPointerInteractions(
     updateHoveredTarget(event);
   };
 
+  const focusTarget = (index: number): void => {
+    const targets = getTargets();
+    if (targets.length === 0) return;
+    hoveredTarget?.onPointerLeave?.();
+    focusedIndex = (index + targets.length) % targets.length;
+    hoveredTarget = targets[focusedIndex];
+    hoveredTarget.onPointerEnter?.();
+    element.setAttribute(
+      "aria-label",
+      `3D arena. Focused shape: ${hoveredTarget.label}. Use arrow keys to browse and Enter to select.`,
+    );
+  };
+
+  const handleKeyDown = (event: KeyboardEvent): void => {
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      event.preventDefault();
+      focusTarget(focusedIndex + 1);
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      event.preventDefault();
+      focusTarget(focusedIndex - 1);
+    } else if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      if (focusedIndex < 0) focusTarget(0);
+      else getTargets()[focusedIndex]?.onClick?.();
+    }
+  };
+
   const handlePointerLeave = (): void => {
     clearHoveredTarget();
+    pointerDownPosition = null;
+  };
+
+  const handlePointerDown = (event: PointerEvent): void => {
+    pointerDownPosition = { x: event.clientX, y: event.clientY };
   };
 
   const handlePointerUp = (event: PointerEvent): void => {
-    const target = getTargetFromEvent(event);
-    target?.onClick?.();
+    if (!pointerDownPosition) {
+      return;
+    }
+
+    const movement = Math.hypot(
+      event.clientX - pointerDownPosition.x,
+      event.clientY - pointerDownPosition.y,
+    );
+    pointerDownPosition = null;
+
+    if (movement <= 8) {
+      const target = getTargetFromEvent(event);
+      target?.onClick?.();
+    }
 
     if (event.pointerType === "touch") {
       clearHoveredTarget();
@@ -119,14 +165,18 @@ export function createPointerInteractions(
 
   element.addEventListener("pointermove", handlePointerMove);
   element.addEventListener("pointerleave", handlePointerLeave);
+  element.addEventListener("pointerdown", handlePointerDown);
   element.addEventListener("pointerup", handlePointerUp);
+  element.addEventListener("keydown", handleKeyDown);
 
   return {
     destroy() {
       clearHoveredTarget();
       element.removeEventListener("pointermove", handlePointerMove);
       element.removeEventListener("pointerleave", handlePointerLeave);
+      element.removeEventListener("pointerdown", handlePointerDown);
       element.removeEventListener("pointerup", handlePointerUp);
+      element.removeEventListener("keydown", handleKeyDown);
     },
   };
 }
