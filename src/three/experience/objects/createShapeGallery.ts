@@ -17,6 +17,7 @@ import {
   TetrahedronGeometry,
   TorusGeometry,
   TorusKnotGeometry,
+  Vector3,
   type BufferGeometry,
   type Object3D,
 } from "three";
@@ -30,11 +31,19 @@ export type UpdatableObject = Object3D & {
   tick?: (deltaSeconds: number, elapsedSeconds: number) => void;
 };
 
+export type ShapeExplosionOrigin = {
+  position: Vector3;
+  color: Color;
+};
+
 export type ShapeGallery = {
   object: UpdatableObject;
   interactiveTargets: InteractiveTargetDefinition[];
   setHintTarget: (id: string | null) => void;
-  showFeedback: (id: string, result: SelectionResult) => void;
+  showFeedback: (
+    id: string,
+    result: SelectionResult,
+  ) => ShapeExplosionOrigin | null;
   arrange: (seed: number) => void;
   dispose: () => void;
 };
@@ -103,26 +112,63 @@ function createInteractiveShape(
   let isHinted = false;
   let feedback: SelectionResult | null = null;
   let feedbackRemaining = 0;
+  let shatterRemaining = 0;
+  let respawnProgress = 1;
+  let baseY = 0.2;
+  const bobPhase = (definition.id.charCodeAt(0) * 1.37 + definition.color) % 6.28;
 
   const applyVisualState = (elapsedSeconds = 0): void => {
+    if (shatterRemaining > 0) {
+      mesh.visible = false;
+      return;
+    }
+    mesh.visible = true;
+
     if (feedback === "correct") material.color.copy(CORRECT_COLOR);
     else if (feedback === "wrong") material.color.copy(WRONG_COLOR);
     else if (isHovered) material.color.copy(HOVER_COLOR);
     else material.color.copy(baseColor);
 
-    const pulse = isHinted ? 1 + Math.sin(elapsedSeconds * 8) * 0.06 : 1;
+    const pulse = isHinted ? 1 + Math.sin(elapsedSeconds * 10) * 0.1 : 1;
     const feedbackScale =
-      feedback === "correct" ? 1.22 : feedback === "wrong" ? 0.92 : 1;
-    object.scale.setScalar((isHovered ? 1.08 : 1) * pulse * feedbackScale);
-    material.emissive.copy(isHinted ? baseColor : BLACK);
-    material.emissiveIntensity = isHinted ? 0.45 : 0;
+      feedback === "correct" ? 1.22 : feedback === "wrong" ? 0.86 : 1;
+
+    // Snappy elastic pop-in after exploding
+    let respawnScale = 1;
+    if (respawnProgress < 1) {
+      const t = respawnProgress;
+      const overshoot = 1.70158;
+      const u = t - 1;
+      respawnScale = Math.max(
+        0.01,
+        1 + (overshoot + 1) * u * u * u + overshoot * u * u,
+      );
+    }
+
+    object.scale.setScalar(
+      (isHovered ? 1.12 : 1) * pulse * feedbackScale * respawnScale,
+    );
+    material.emissive.copy(
+      isHinted ? baseColor : isHovered ? baseColor : BLACK,
+    );
+    material.emissiveIntensity = isHinted ? 0.65 : isHovered ? 0.22 : 0;
     object.rotation.z =
-      feedback === "wrong" ? Math.sin(elapsedSeconds * 45) * 0.08 : 0;
+      feedback === "wrong" ? Math.sin(elapsedSeconds * 55) * 0.14 : 0;
+    object.position.y = baseY + Math.sin(elapsedSeconds * 2.1 + bobPhase) * 0.09;
   };
 
   object.tick = (deltaSeconds: number, elapsedSeconds: number): void => {
     mesh.rotation.x += deltaSeconds * definition.rotation.x;
     mesh.rotation.y = elapsedSeconds * definition.rotation.y;
+    if (shatterRemaining > 0) {
+      shatterRemaining -= deltaSeconds;
+      if (shatterRemaining <= 0) {
+        shatterRemaining = 0;
+        respawnProgress = 0;
+      }
+    } else if (respawnProgress < 1) {
+      respawnProgress = Math.min(1, respawnProgress + deltaSeconds * 3.2);
+    }
     if (feedbackRemaining > 0) {
       feedbackRemaining -= deltaSeconds;
       if (feedbackRemaining <= 0) feedback = null;
@@ -134,12 +180,23 @@ function createInteractiveShape(
     object,
     geometry,
     material,
+    baseColor,
+    setBaseY(y: number) {
+      baseY = y;
+    },
     setHinted(value: boolean) {
       isHinted = value;
     },
-    showFeedback(result: SelectionResult) {
+    showFeedback(result: SelectionResult): ShapeExplosionOrigin {
       feedback = result;
       feedbackRemaining = 0.65;
+      if (result === "correct") {
+        shatterRemaining = 0.45;
+        respawnProgress = 0;
+      }
+      const position = new Vector3();
+      object.getWorldPosition(position);
+      return { position, color: baseColor.clone() };
     },
     interactiveTarget: {
       id: definition.id,
@@ -179,9 +236,11 @@ export function createShapeGallery(
       const slot = slots[shapeIndex];
       const row = Math.floor(slot / 6);
       const column = slot % 6;
+      const y = 0.2 + (slot % 3) * 0.08;
+      shape.setBaseY(y);
       shape.object.position.set(
         (column - 2.5) * 2.25,
-        0.2 + (slot % 3) * 0.08,
+        y,
         (row - 2) * 2.1,
       );
     });
@@ -202,7 +261,10 @@ export function createShapeGallery(
       for (const shape of shapes) shape.setHinted(shape.object.name === id);
     },
     showFeedback(id, result) {
-      shapes.find(({ object }) => object.name === id)?.showFeedback(result);
+      return (
+        shapes.find(({ object }) => object.name === id)?.showFeedback(result) ??
+        null
+      );
     },
     arrange,
     dispose() {

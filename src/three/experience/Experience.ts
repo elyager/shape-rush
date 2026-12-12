@@ -19,6 +19,7 @@ import { createScene } from "../core/scene";
 import { createLights } from "./lights/createLights";
 import { createPointerInteractions } from "./interactions/createPointerInteractions";
 import type { InteractiveTargetDefinition } from "./interactions/types";
+import { createExplosionSystem } from "./objects/createExplosionSystem";
 import {
   createShapeGallery,
   type UpdatableObject,
@@ -41,6 +42,9 @@ export class Experience {
   private readonly axes: Group;
   private readonly disposeLights: () => void;
   private readonly disposeShapeGallery: () => void;
+  private readonly disposeExplosions: () => void;
+  private shakeIntensity = 0;
+  private readonly lastShakeOffset = new Vector3();
 
   constructor(
     container: HTMLElement,
@@ -106,7 +110,17 @@ export class Experience {
     this.updatables.push(shapeGallery.object);
     this.interactiveTargets.push(...shapeGallery.interactiveTargets);
 
-    this.scene.add(this.grid, this.axes, lights.group, shapeGallery.object);
+    const explosions = createExplosionSystem();
+    this.disposeExplosions = explosions.dispose;
+    this.updatables.push(explosions.object);
+
+    this.scene.add(
+      this.grid,
+      this.axes,
+      lights.group,
+      shapeGallery.object,
+      explosions.object,
+    );
 
     this.disposeResizeHandler = attachResizeHandler(
       container,
@@ -140,7 +154,20 @@ export class Experience {
 
       const selection = state.game.selectionFeedback;
       if (selection && selection.nonce !== previousFeedbackNonce) {
-        shapeGallery.showFeedback(selection.id, selection.result);
+        const origin = shapeGallery.showFeedback(selection.id, selection.result);
+        if (origin) {
+          explosions.spawn(origin.position, origin.color, {
+            result: selection.result,
+            combo: selection.combo,
+            fever: selection.fever,
+          });
+        }
+        this.shakeIntensity =
+          selection.result === "wrong"
+            ? 0.24
+            : selection.fever
+              ? 0.16
+              : 0.08;
         previousFeedbackNonce = selection.nonce;
       }
     });
@@ -171,6 +198,7 @@ export class Experience {
     this.scene.remove(this.grid, this.axes);
     this.disposeLights();
     this.disposeShapeGallery();
+    this.disposeExplosions();
     this.renderer.dispose();
     this.container.replaceChildren();
   }
@@ -180,6 +208,22 @@ export class Experience {
       updatable.tick?.(deltaSeconds, elapsedSeconds);
     }
 
+    // Remove previous frame's camera shake offset before OrbitControls updates
+    this.camera.position.sub(this.lastShakeOffset);
+    this.lastShakeOffset.set(0, 0, 0);
+
     this.controls.update();
+
+    if (this.shakeIntensity > 0.002) {
+      this.lastShakeOffset.set(
+        (Math.random() - 0.5) * this.shakeIntensity,
+        (Math.random() - 0.5) * this.shakeIntensity,
+        (Math.random() - 0.5) * this.shakeIntensity,
+      );
+      this.camera.position.add(this.lastShakeOffset);
+      this.shakeIntensity *= Math.pow(0.82, deltaSeconds * 60);
+    } else {
+      this.shakeIntensity = 0;
+    }
   }
 }

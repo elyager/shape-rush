@@ -1,55 +1,56 @@
 # Shape Rush
 
-Shape Rush is a browser-based 3D arcade game built with Three.js, TypeScript, and Vite. Find the named figure in a gallery of 30 moving shapes before the timer expires, build a combo, and chase a high score.
+**Shape Rush** is a fast-paced browser 3D arcade game built with **Three.js**, **TypeScript**, and **Vite**. Spot the named 3D figure in a floating gallery of 30 rotating shapes, shatter it into 3D shards before the timer expires, chain 5× combos to ignite **FEVER ×2**, and climb ranks.
 
-## Play
+![Shape Rush 10-second gameplay preview](docs/media/gameplay.gif)
+
+> **HD Gameplay Video (10s, 720p MP4):** [Watch or download `docs/media/gameplay.mp4`](docs/media/gameplay.mp4)
+
+## Screenshots
+
+| Start Menu | 3D Shatter Explosion | Fever ×2 Overdrive |
+| :---: | :---: | :---: |
+| ![Shape Rush Menu](docs/media/menu.png) | ![Shape Rush Explosion](docs/media/gameplay-explosion.png) | ![Shape Rush Fever Mode](docs/media/fever-mode.png) |
+
+## Features
+
+- **3D Shatter Explosions & Tactile Juice:** Every correct hit shatters the shape into flying geometric shards, an expanding neon shockwave ring, a brief point-light flash, and a snappy elastic respawn — paired with subtle camera shake and screen-edge flashes.
+- **FEVER ×2 Mode:** Chain **5 hits in a row** to ignite Fever Mode — doubling all points, glowing the HUD in gold, supercharging explosions, and triggering a synth fanfare.
+- **Streak Rewards & Speed Callouts:**
+  - Every **5× streak** in Classic awards **+3s bonus time**.
+  - Every **8× streak** restores **+1 ♥ life** (up to 3).
+  - Fast hits trigger **LIGHTNING!** and **SWIFT!** popups.
+- **Badges, Ranks & Persistent Leveling:** Earn run badges (*On Fire*, *Unstoppable*, *Lightning Reflex*, *Sharpshooter*, *High Roller*), an end-of-run rank grade (`S+` through `D`), and persistent **XP / Level** progression stored in `localStorage`.
+- **Web Audio Arcade Synth:** Pitch-escalating pentatonic combo chimes, filtered-noise explosion pops, Fever fanfare, and bonus chimes (zero external audio files).
+
+## Modes
+
+- **Classic:** 60-second score rush (+3s every 5× combo).
+- **Survival:** 3 lives — play as long as you can (+1 ♥ every 8× combo).
+- **Zen:** Untimed practice without life penalties.
+
+## Controls
+
+- **Drag:** Orbit the camera
+- **Scroll / Pinch:** Zoom
+- **Click / Tap:** Shatter a figure
+- **Arrow keys + Enter / Space:** Keyboard focus & select
+- **`P` or `Esc`:** Pause / resume
+- **`M`:** Mute / unmute audio
+
+## Play Locally
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open <http://localhost:5173>. The Vite process must remain running while you play.
+Open <http://localhost:5173>.
 
-### Modes
-
-- **Classic:** score as many points as possible in 60 seconds.
-- **Survival:** play until all three lives are lost.
-- **Zen:** untimed practice without life penalties.
-
-### Controls
-
-- Drag: orbit the camera
-- Wheel or pinch: zoom
-- Click or tap: select a figure
-- Arrow keys: move keyboard focus between figures
-- Enter or Space: select the focused figure
-- `P` or Escape: pause/resume
-- `M`: mute/unmute
-
-Correct answers award a combo-scaled base score plus a time bonus. Wrong answers and expired targets cost a life in Classic and Survival. Later rounds introduce more visually similar shapes and shorter target timers. A glow hint appears during the final two seconds.
-
-## Scripts
+## Development & Verification
 
 ```bash
-npm run dev          # development server
-npm run build        # type-check and production build
-npm run test:run     # unit tests
-npm run lint         # ESLint
-npm run format:check # Prettier verification
-npm run check        # all validation
+npm run test:run   # Vitest unit tests
+npm run lint       # ESLint
+npm run build      # TypeScript + Vite production build
 ```
-
-## Architecture
-
-- `src/game/` — game rules, deterministic randomness, shape catalog, and audio
-- `src/state/` — observable application state
-- `src/three/core/` — renderer, camera, resize handling, and animation loop
-- `src/three/experience/` — arena objects, lights, and input interactions
-- `src/ui/` — game HUD and development scene controls
-
-Shape metadata is independent from Three.js geometry creation. The controller accepts injected time, randomness, storage, and event callbacks so core gameplay can be tested without WebGL.
-
-## Deployment
-
-`netlify.toml` builds with `npm run build` and publishes `dist/` using Node 20.

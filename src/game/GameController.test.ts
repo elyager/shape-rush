@@ -101,4 +101,24 @@ describe("Shape Rush game controller", () => {
     expect(store.getState().game.phase).toBe("playing");
     controller.destroy();
   });
+
+  it("activates Fever mode at 5x combo, doubles points, adds bonus time, and unlocks On Fire", () => {
+    const { store, controller, advanceTicks } = createHarness();
+    controller.start("classic");
+    advanceTicks(12);
+
+    for (let i = 0; i < 5; i += 1) {
+      const targetId = store.getState().game.targetId!;
+      controller.selectShape(targetId);
+    }
+
+    const game = store.getState().game;
+    expect(game.combo).toBe(5);
+    expect(game.fever).toBe(true);
+    expect(game.badges).toContain("On Fire");
+    expect(game.timeRemaining).toBe(63);
+    expect(game.selectionFeedback?.fever).toBe(true);
+    expect(game.selectionFeedback?.points).toBeGreaterThan(1000);
+    controller.destroy();
+  });
 });
